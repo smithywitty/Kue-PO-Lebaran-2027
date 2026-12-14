@@ -1,0 +1,8 @@
+{
+  "name": "Kue Kering PO Lebaran 2027 Starter Kit",
+  "description": "Aplikasi web perencanaan bisnis kue kering PO Lebaran: katalog 15 resep, database harga bahan, alternatif ekonomis, kalkulator HPP, simulasi produksi, dan panduan peralatan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
