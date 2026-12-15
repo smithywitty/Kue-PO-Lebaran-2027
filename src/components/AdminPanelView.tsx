@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Download, Plus, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
+import { Download, Gift, Lock, Plus, RotateCcw, Save, Trash2, Unlock, Upload } from 'lucide-react';
 import {
   AppDatabaseState,
   DifficultyLevel,
+  ExternalBonusLinks,
   Ingredient,
   IngredientAlternative,
   IngredientCategory,
@@ -26,9 +27,11 @@ interface AdminPanelViewProps {
   onDeleteAlternative: (altId: string) => void;
   onImportState: (next: AppDatabaseState) => void;
   onResetAllDefaults: () => void;
+  onTogglePrintableAddon: (enabled: boolean) => void;
+  onUpdateExternalBonusLinks: (links: ExternalBonusLinks) => void;
 }
 
-type AdminSubTab = 'recipes' | 'ingredients' | 'alternatives' | 'backup';
+type AdminSubTab = 'recipes' | 'ingredients' | 'alternatives' | 'bonus-access' | 'backup';
 
 const UNITS: Unit[] = ['gram', 'kg', 'ml', 'liter', 'butir', 'pcs', 'sdm', 'sdt'];
 const RECIPE_CATS: RecipeCategory[] = [
@@ -62,6 +65,8 @@ export function AdminPanelView({
   onDeleteAlternative,
   onImportState,
   onResetAllDefaults,
+  onTogglePrintableAddon,
+  onUpdateExternalBonusLinks,
 }: AdminPanelViewProps) {
   const [subTab, setSubTab] = useState<AdminSubTab>('recipes');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string>(state.recipes[0]?.id ?? '');
@@ -70,6 +75,7 @@ export function AdminPanelView({
   const [confirmReset, setConfirmReset] = useState(false);
   const [editingAlt, setEditingAlt] = useState<IngredientAlternative | null>(null);
   const [showNewAltForm, setShowNewAltForm] = useState(false);
+  const [linksDraft, setLinksDraft] = useState<ExternalBonusLinks>(state.externalBonusLinks);
 
   const activeRecipe = state.recipes.find((r) => r.id === selectedRecipeId) ?? state.recipes[0];
   const activeIng = state.ingredients.find((i) => i.id === selectedIngId) ?? state.ingredients[0];
@@ -168,6 +174,7 @@ export function AdminPanelView({
             ['recipes', `Resep (${state.recipes.length})`],
             ['ingredients', `Bahan Baku (${state.ingredients.length})`],
             ['alternatives', `Pengganti Hemat (${state.alternatives.length})`],
+            ['bonus-access', 'Bonus & Akses Add-on'],
             ['backup', 'Cadangan & Reset'],
           ] as const
         ).map(([key, label]) => (
@@ -400,7 +407,142 @@ export function AdminPanelView({
         </div>
       )}
 
-      {/* TAB 4: BACKUP & RESET */}
+      {/* TAB 4: BONUS & AKSES ADD-ON */}
+      {subTab === 'bonus-access' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section className="bg-white border border-[#E5D9CA] rounded-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#2A1E17] flex items-center gap-2">
+                  <Gift className="w-4 h-4 text-[#B4691E]" />
+                  <span>Status Akses Add-on Printable (Rp25.000)</span>
+                </h2>
+                <p className="text-xs text-[#6B574A] leading-relaxed mt-1">
+                  Atur apakah perangkat ini dapat mencetak dan mengunduh Kit Label Toples, Kartu Ucapan, dan Stiker Segel, atau masih dalam mode pratinjau terkunci.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {state.hasPrintableAddon ? (
+                  <Unlock className="w-5 h-5 text-[#15803D] shrink-0" />
+                ) : (
+                  <Lock className="w-5 h-5 text-[#B4691E] shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#2A1E17]">
+                    {state.hasPrintableAddon ? 'Aktif (Siap Cetak)' : 'Terkunci (Mode Pratinjau)'}
+                  </p>
+                  <p className="text-[11px] text-[#6B574A]">
+                    {state.hasPrintableAddon
+                      ? 'Semua halaman cetak label & kartu ucapan bisa dicetak.'
+                      : 'Tombol cetak disembunyikan; hanya pratinjau yang tampil.'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const nextVal = !state.hasPrintableAddon;
+                  onTogglePrintableAddon(nextVal);
+                  flashNotice(
+                    nextVal
+                      ? 'Akses Add-on Printable diaktifkan.'
+                      : 'Akses Add-on Printable dikembalikan ke mode pratinjau.'
+                  );
+                }}
+                className={`px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
+                  state.hasPrintableAddon
+                    ? 'border border-[#E5D9CA] bg-white text-[#2A1E17] hover:bg-[#F2EAE0]'
+                    : 'bg-[#15803D] hover:bg-[#166534] text-white'
+                }`}
+              >
+                {state.hasPrintableAddon ? 'Kunci Kembali' : 'Aktifkan Akses'}
+              </button>
+            </div>
+          </section>
+
+          <section className="bg-white border border-[#E5D9CA] rounded-2xl p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-[#2A1E17]">Tautan File Bonus Eksternal (Opsional)</h2>
+              <p className="text-xs text-[#6B574A] leading-relaxed mt-1">
+                Jika Anda mengunggah file Ebook PDF, Excel, atau Google Sheets sendiri ke Google Drive, tempel tautannya di sini agar tombol unduh eksternal muncul di halaman Bonus. Kosongkan jika memakai unduhan bawaan aplikasi.
+              </p>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[#6B574A] mb-1">Tautan Ebook PDF (URL)</label>
+                <input
+                  type="url"
+                  value={linksDraft.ebook_pdf_url}
+                  onChange={(e) => setLinksDraft({ ...linksDraft, ebook_pdf_url: e.target.value })}
+                  placeholder="https://drive.google.com/..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                />
+              </div>
+              <div>
+                <label className="block text-[#6B574A] mb-1">Tautan File Excel HPP (URL)</label>
+                <input
+                  type="url"
+                  value={linksDraft.excel_url}
+                  onChange={(e) => setLinksDraft({ ...linksDraft, excel_url: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                />
+              </div>
+              <div>
+                <label className="block text-[#6B574A] mb-1">Tautan Template Google Sheets (URL)</label>
+                <input
+                  type="url"
+                  value={linksDraft.google_sheets_url}
+                  onChange={(e) => setLinksDraft({ ...linksDraft, google_sheets_url: e.target.value })}
+                  placeholder="https://docs.google.com/spreadsheets/..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateExternalBonusLinks({
+                    ebook_pdf_url: linksDraft.ebook_pdf_url.trim(),
+                    excel_url: linksDraft.excel_url.trim(),
+                    google_sheets_url: linksDraft.google_sheets_url.trim(),
+                  });
+                  flashNotice('Tautan bonus eksternal berhasil disimpan.');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-[#B4691E] hover:bg-[#935214] text-white text-xs font-semibold cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                <span>Simpan Tautan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const empty: ExternalBonusLinks = {
+                    ebook_pdf_url: '',
+                    excel_url: '',
+                    google_sheets_url: '',
+                  };
+                  setLinksDraft(empty);
+                  onUpdateExternalBonusLinks(empty);
+                  flashNotice('Semua tautan eksternal dikosongkan.');
+                }}
+                className="px-4 py-2 min-h-[40px] rounded-xl border border-[#E5D9CA] text-xs font-medium text-[#6B574A] hover:bg-[#FAF6F0] cursor-pointer"
+              >
+                Kosongkan Semua
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 5: BACKUP & RESET */}
       {subTab === 'backup' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <section className="bg-white border border-[#E5D9CA] rounded-2xl p-6 space-y-4">

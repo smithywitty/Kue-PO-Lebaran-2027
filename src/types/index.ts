@@ -277,6 +277,32 @@ export interface CalendarTask {
   notes?: string;
 }
 
+export interface CaptionTemplate {
+  id: string;
+  category: string;
+  title: string;
+  content: string;
+}
+
+export interface ProductionChecklistItem {
+  id: string;
+  label: string;
+  checked: boolean;
+}
+
+export interface ExternalBonusLinks {
+  ebook_pdf_url: string;
+  excel_url: string;
+  google_sheets_url: string;
+}
+
+export interface StoreBrandProfile {
+  shop_name: string;
+  whatsapp: string;
+  instagram: string;
+  city: string;
+}
+
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 export type ActiveTab =
@@ -289,6 +315,8 @@ export type ActiveTab =
   | 'shopping'
   | 'calendar'
   | 'equipment'
+  | 'bonus'
+  | 'printable'
   | 'admin';
 
 export interface AppDatabaseState {
@@ -312,6 +340,19 @@ export interface AppDatabaseState {
   calendarTasks: CalendarTask[];
   /** Tanggal target Lebaran / puncak kirim yang bisa diubah user */
   targetLebaranDate: string;
+  /** Template caption promosi yang bisa diedit user */
+  captionTemplates: CaptionTemplate[];
+  /** Format pesan order & aturan DP yang dapat diedit */
+  orderFormatTemplate: string;
+  dpRulesTemplate: string;
+  /** Checklist produksi 10 langkah */
+  productionChecklist: ProductionChecklistItem[];
+  /** Profil toko untuk dicetak di label printable */
+  storeBrand: StoreBrandProfile;
+  /** Hak akses add-on printable Rp25.000 */
+  hasPrintableAddon: boolean;
+  /** Tautan file bonus eksternal opsional dari admin */
+  externalBonusLinks: ExternalBonusLinks;
   equipmentSelections: Record<string, EquipmentSelection>;
   /** Nilai penyusutan per batch hasil transfer dari Panduan Peralatan */
   linkedDepreciationPerBatch?: DepreciationCostsPerBatch;

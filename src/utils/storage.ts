@@ -1,3 +1,9 @@
+import {
+  DEFAULT_DP_RULES_TEMPLATE,
+  DEFAULT_ORDER_FORMAT_TEMPLATE,
+  SEED_CAPTION_TEMPLATES,
+  SEED_PRODUCTION_CHECKLIST,
+} from '../data/seedBonus';
 import { DEFAULT_TARGET_LEBARAN_DATE, SEED_CALENDAR_TASKS } from '../data/seedCalendar';
 import { SEED_EQUIPMENT } from '../data/seedEquipment';
 import { SEED_ALTERNATIVES, SEED_INGREDIENTS } from '../data/seedIngredients';
@@ -35,6 +41,22 @@ export function getInitialState(): AppDatabaseState {
     purchasedShoppingKeys: [],
     calendarTasks: SEED_CALENDAR_TASKS,
     targetLebaranDate: DEFAULT_TARGET_LEBARAN_DATE,
+    captionTemplates: SEED_CAPTION_TEMPLATES,
+    orderFormatTemplate: DEFAULT_ORDER_FORMAT_TEMPLATE,
+    dpRulesTemplate: DEFAULT_DP_RULES_TEMPLATE,
+    productionChecklist: SEED_PRODUCTION_CHECKLIST,
+    storeBrand: {
+      shop_name: 'Dapur Kue Rumahan',
+      whatsapp: '0812-xxxx-xxxx',
+      instagram: '@dapurkue.id',
+      city: 'Indonesia',
+    },
+    hasPrintableAddon: false,
+    externalBonusLinks: {
+      ebook_pdf_url: '',
+      excel_url: '',
+      google_sheets_url: '',
+    },
     equipmentSelections: buildDefaultEquipmentSelections(),
   };
 }
@@ -98,6 +120,25 @@ export function loadStateFromStorage(): { state: AppDatabaseState; error?: strin
           typeof parsed.targetLebaranDate === 'string' && parsed.targetLebaranDate
             ? parsed.targetLebaranDate
             : defaults.targetLebaranDate,
+        captionTemplates:
+          Array.isArray(parsed.captionTemplates) && parsed.captionTemplates.length > 0
+            ? parsed.captionTemplates
+            : defaults.captionTemplates,
+        orderFormatTemplate:
+          typeof parsed.orderFormatTemplate === 'string' && parsed.orderFormatTemplate
+            ? parsed.orderFormatTemplate
+            : defaults.orderFormatTemplate,
+        dpRulesTemplate:
+          typeof parsed.dpRulesTemplate === 'string' && parsed.dpRulesTemplate
+            ? parsed.dpRulesTemplate
+            : defaults.dpRulesTemplate,
+        productionChecklist:
+          Array.isArray(parsed.productionChecklist) && parsed.productionChecklist.length > 0
+            ? parsed.productionChecklist
+            : defaults.productionChecklist,
+        storeBrand: parsed.storeBrand ?? defaults.storeBrand,
+        hasPrintableAddon: Boolean(parsed.hasPrintableAddon),
+        externalBonusLinks: parsed.externalBonusLinks ?? defaults.externalBonusLinks,
         equipmentSelections: parsed.equipmentSelections ?? defaults.equipmentSelections,
         linkedDepreciationPerBatch: parsed.linkedDepreciationPerBatch,
       },

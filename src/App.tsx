@@ -8,24 +8,34 @@ import {
   ChefHat,
   ClipboardList,
   Database,
+  Gift,
   LayoutDashboard,
   Loader2,
   MoreHorizontal,
   Settings,
   ShoppingBasket,
+  Tag,
   Wrench,
   X,
 } from 'lucide-react';
 import { AdminPanelView } from './components/AdminPanelView';
+import { BonusView } from './components/BonusView';
 import { CalendarPoView } from './components/CalendarPoView';
 import { DashboardView } from './components/DashboardView';
 import { EquipmentView } from './components/EquipmentView';
 import { HppCalculatorView } from './components/HppCalculatorView';
 import { IngredientsView } from './components/IngredientsView';
 import { OrdersView } from './components/OrdersView';
+import { PrintableView } from './components/PrintableView';
 import { RecipeCatalogView } from './components/RecipeCatalogView';
 import { RecipeDetailView } from './components/RecipeDetailView';
 import { ShoppingListView } from './components/ShoppingListView';
+import {
+  DEFAULT_DP_RULES_TEMPLATE,
+  DEFAULT_ORDER_FORMAT_TEMPLATE,
+  SEED_CAPTION_TEMPLATES,
+  SEED_PRODUCTION_CHECKLIST,
+} from './data/seedBonus';
 import { DEFAULT_TARGET_LEBARAN_DATE, SEED_CALENDAR_TASKS } from './data/seedCalendar';
 import {
   ActiveTab,
@@ -35,12 +45,14 @@ import {
   EquipmentItem,
   EquipmentSelection,
   EquipmentTier,
+  ExternalBonusLinks,
   Ingredient,
   IngredientAlternative,
   PoOrder,
   Recipe,
   SavedCalculation,
   SaveStatus,
+  StoreBrandProfile,
   UserPriceOverride,
 } from './types';
 import { ResolvedRecipeSummary, resolveRecipeSummary } from './utils/calculations';
@@ -59,6 +71,8 @@ const DESKTOP_NAV: { id: ActiveTab; label: string; icon: typeof LayoutDashboard 
   { id: 'calendar', label: 'Kalender PO', icon: CalendarDays },
   { id: 'ingredients', label: 'Daftar Bahan', icon: Database },
   { id: 'equipment', label: 'Daftar Alat', icon: Wrench },
+  { id: 'bonus', label: 'Bonus & Panduan', icon: Gift },
+  { id: 'printable', label: 'Label & Printable', icon: Tag },
 ];
 
 const MOBILE_PRIMARY_NAV: { id: ActiveTab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -99,9 +113,21 @@ const MOBILE_MORE_ITEMS: {
     icon: Wrench,
   },
   {
+    id: 'bonus',
+    title: 'Bonus, Ebook & Caption Jualan',
+    desc: 'Ebook panduan, 10 caption promosi WA/IG, kalkulator hampers & checklist',
+    icon: Gift,
+  },
+  {
+    id: 'printable',
+    title: 'Label & Printable Kemasan',
+    desc: 'Label toples komposisi otomatis, 8 kartu ucapan, & stiker segel siap cetak',
+    icon: Tag,
+  },
+  {
     id: 'admin',
-    title: 'Cadangan & Reset Data',
-    desc: 'Simpan salinan file data agar aman atau kembalikan ke setelan awal',
+    title: 'Cadangan, Akses Add-on & Reset',
+    desc: 'Aktifkan add-on cetak, simpan salinan data, atau kembalikan ke awal',
     icon: Settings,
   },
 ];
@@ -521,6 +547,73 @@ export default function App() {
     });
   }
 
+  function handleUpdateCaption(id: string, content: string) {
+    setState((prev) => ({
+      ...prev,
+      captionTemplates: prev.captionTemplates.map((c) => (c.id === id ? { ...c, content } : c)),
+    }));
+  }
+
+  function handleResetCaptions() {
+    setState((prev) => ({
+      ...prev,
+      captionTemplates: SEED_CAPTION_TEMPLATES,
+      orderFormatTemplate: DEFAULT_ORDER_FORMAT_TEMPLATE,
+      dpRulesTemplate: DEFAULT_DP_RULES_TEMPLATE,
+    }));
+  }
+
+  function handleUpdateOrderFormat(text: string) {
+    setState((prev) => ({
+      ...prev,
+      orderFormatTemplate: text,
+    }));
+  }
+
+  function handleUpdateDpRules(text: string) {
+    setState((prev) => ({
+      ...prev,
+      dpRulesTemplate: text,
+    }));
+  }
+
+  function handleToggleProductionChecklist(id: string) {
+    setState((prev) => ({
+      ...prev,
+      productionChecklist: prev.productionChecklist.map((item) =>
+        item.id === id ? { ...item, checked: !item.checked } : item
+      ),
+    }));
+  }
+
+  function handleResetProductionChecklist() {
+    setState((prev) => ({
+      ...prev,
+      productionChecklist: SEED_PRODUCTION_CHECKLIST,
+    }));
+  }
+
+  function handleUpdateStoreBrand(profile: StoreBrandProfile) {
+    setState((prev) => ({
+      ...prev,
+      storeBrand: profile,
+    }));
+  }
+
+  function handleTogglePrintableAddon(enabled: boolean) {
+    setState((prev) => ({
+      ...prev,
+      hasPrintableAddon: enabled,
+    }));
+  }
+
+  function handleUpdateExternalBonusLinks(links: ExternalBonusLinks) {
+    setState((prev) => ({
+      ...prev,
+      externalBonusLinks: links,
+    }));
+  }
+
   function handleResetAllDefaults() {
     const fresh = resetStorageToDefaults();
     setState(fresh);
@@ -782,6 +875,36 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'bonus' && (
+            <BonusView
+              recipes={state.recipes}
+              recipeSummaries={recipeSummaries}
+              captionTemplates={state.captionTemplates}
+              orderFormatTemplate={state.orderFormatTemplate}
+              dpRulesTemplate={state.dpRulesTemplate}
+              productionChecklist={state.productionChecklist}
+              externalBonusLinks={state.externalBonusLinks}
+              onUpdateCaption={handleUpdateCaption}
+              onResetCaptions={handleResetCaptions}
+              onUpdateOrderFormat={handleUpdateOrderFormat}
+              onUpdateDpRules={handleUpdateDpRules}
+              onToggleChecklist={handleToggleProductionChecklist}
+              onResetChecklist={handleResetProductionChecklist}
+              onOpenPrintable={() => navigateTo('printable')}
+            />
+          )}
+
+          {activeTab === 'printable' && (
+            <PrintableView
+              hasPrintableAddon={state.hasPrintableAddon}
+              recipes={state.recipes}
+              ingredients={state.ingredients}
+              storeBrand={state.storeBrand}
+              onUpdateStoreBrand={handleUpdateStoreBrand}
+              onOpenAdminAccess={() => navigateTo('admin')}
+            />
+          )}
+
           {activeTab === 'admin' && (
             <AdminPanelView
               state={state}
@@ -793,6 +916,8 @@ export default function App() {
               onUpdateAlternative={handleUpdateAlternative}
               onAddAlternative={handleAddAlternative}
               onDeleteAlternative={handleDeleteAlternative}
+              onTogglePrintableAddon={handleTogglePrintableAddon}
+              onUpdateExternalBonusLinks={handleUpdateExternalBonusLinks}
               onImportState={(next) =>
                 setState({
                   ...next,
@@ -808,6 +933,28 @@ export default function App() {
                       ? next.calendarTasks
                       : SEED_CALENDAR_TASKS,
                   targetLebaranDate: next.targetLebaranDate || DEFAULT_TARGET_LEBARAN_DATE,
+                  captionTemplates:
+                    Array.isArray(next.captionTemplates) && next.captionTemplates.length > 0
+                      ? next.captionTemplates
+                      : SEED_CAPTION_TEMPLATES,
+                  orderFormatTemplate: next.orderFormatTemplate || DEFAULT_ORDER_FORMAT_TEMPLATE,
+                  dpRulesTemplate: next.dpRulesTemplate || DEFAULT_DP_RULES_TEMPLATE,
+                  productionChecklist:
+                    Array.isArray(next.productionChecklist) && next.productionChecklist.length > 0
+                      ? next.productionChecklist
+                      : SEED_PRODUCTION_CHECKLIST,
+                  storeBrand: next.storeBrand ?? {
+                    shop_name: 'Dapur Kue Rumahan',
+                    whatsapp: '0812-xxxx-xxxx',
+                    instagram: '@dapurkue.id',
+                    city: 'Indonesia',
+                  },
+                  hasPrintableAddon: Boolean(next.hasPrintableAddon),
+                  externalBonusLinks: next.externalBonusLinks ?? {
+                    ebook_pdf_url: '',
+                    excel_url: '',
+                    google_sheets_url: '',
+                  },
                 })
               }
               onResetAllDefaults={handleResetAllDefaults}
@@ -908,7 +1055,7 @@ export default function App() {
           onClick={() => setMobileMoreOpen((v) => !v)}
           className={`h-full min-h-[44px] flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
             mobileMoreOpen ||
-            ['shopping', 'calendar', 'ingredients', 'equipment', 'admin'].includes(
+            ['shopping', 'calendar', 'ingredients', 'equipment', 'bonus', 'printable', 'admin'].includes(
               currentNavHighlight
             )
               ? 'text-[#B4691E]'
