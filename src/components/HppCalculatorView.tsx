@@ -123,6 +123,7 @@ export function HppCalculatorView({
     if (!selectedRecipe || !recipeSummary) return null;
     return calculateHppAndSimulation({
       recipe: selectedRecipe,
+      ingredients,
       batchIngredientCost: recipeSummary.totalIngredientCostBatch,
       resolvedLines: recipeSummary.lines,
       packagingPerJar: packaging,

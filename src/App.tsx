@@ -126,8 +126,8 @@ const MOBILE_MORE_ITEMS: {
   },
   {
     id: 'admin',
-    title: 'Cadangan, Akses Add-on & Reset',
-    desc: 'Aktifkan add-on cetak, simpan salinan data, atau kembalikan ke awal',
+    title: 'Cadangan & Reset Data',
+    desc: 'Simpan salinan file data, tautan bonus eksternal, atau kembalikan ke awal',
     icon: Settings,
   },
 ];
@@ -600,13 +600,6 @@ export default function App() {
     }));
   }
 
-  function handleTogglePrintableAddon(enabled: boolean) {
-    setState((prev) => ({
-      ...prev,
-      hasPrintableAddon: enabled,
-    }));
-  }
-
   function handleUpdateExternalBonusLinks(links: ExternalBonusLinks) {
     setState((prev) => ({
       ...prev,
@@ -896,12 +889,10 @@ export default function App() {
 
           {activeTab === 'printable' && (
             <PrintableView
-              hasPrintableAddon={state.hasPrintableAddon}
               recipes={state.recipes}
               ingredients={state.ingredients}
               storeBrand={state.storeBrand}
               onUpdateStoreBrand={handleUpdateStoreBrand}
-              onOpenAdminAccess={() => navigateTo('admin')}
             />
           )}
 
@@ -916,7 +907,6 @@ export default function App() {
               onUpdateAlternative={handleUpdateAlternative}
               onAddAlternative={handleAddAlternative}
               onDeleteAlternative={handleDeleteAlternative}
-              onTogglePrintableAddon={handleTogglePrintableAddon}
               onUpdateExternalBonusLinks={handleUpdateExternalBonusLinks}
               onImportState={(next) =>
                 setState({
@@ -949,7 +939,7 @@ export default function App() {
                     instagram: '@dapurkue.id',
                     city: 'Indonesia',
                   },
-                  hasPrintableAddon: Boolean(next.hasPrintableAddon),
+                  hasPrintableAddon: true,
                   externalBonusLinks: next.externalBonusLinks ?? {
                     ebook_pdf_url: '',
                     excel_url: '',

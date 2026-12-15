@@ -51,7 +51,7 @@ export function getInitialState(): AppDatabaseState {
       instagram: '@dapurkue.id',
       city: 'Indonesia',
     },
-    hasPrintableAddon: false,
+    hasPrintableAddon: true,
     externalBonusLinks: {
       ebook_pdf_url: '',
       excel_url: '',
@@ -137,7 +137,7 @@ export function loadStateFromStorage(): { state: AppDatabaseState; error?: strin
             ? parsed.productionChecklist
             : defaults.productionChecklist,
         storeBrand: parsed.storeBrand ?? defaults.storeBrand,
-        hasPrintableAddon: Boolean(parsed.hasPrintableAddon),
+        hasPrintableAddon: true,
         externalBonusLinks: parsed.externalBonusLinks ?? defaults.externalBonusLinks,
         equipmentSelections: parsed.equipmentSelections ?? defaults.equipmentSelections,
         linkedDepreciationPerBatch: parsed.linkedDepreciationPerBatch,

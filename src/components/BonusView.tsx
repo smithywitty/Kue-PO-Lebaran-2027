@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Camera,
@@ -127,11 +127,16 @@ export function BonusView({
     window.setTimeout(() => setCopiedId(null), 2000);
   }
 
+  useEffect(() => {
+    const handleAfterPrint = () => setPrintEbookMode(false);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
   function handlePrintEbook() {
     setPrintEbookMode(true);
     window.setTimeout(() => {
       window.print();
-      setPrintEbookMode(false);
     }, 80);
   }
 

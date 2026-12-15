@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Gift, Lock, Plus, RotateCcw, Save, Trash2, Unlock, Upload } from 'lucide-react';
+import { Download, Plus, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
 import {
   AppDatabaseState,
   DifficultyLevel,
@@ -27,11 +27,10 @@ interface AdminPanelViewProps {
   onDeleteAlternative: (altId: string) => void;
   onImportState: (next: AppDatabaseState) => void;
   onResetAllDefaults: () => void;
-  onTogglePrintableAddon: (enabled: boolean) => void;
   onUpdateExternalBonusLinks: (links: ExternalBonusLinks) => void;
 }
 
-type AdminSubTab = 'recipes' | 'ingredients' | 'alternatives' | 'bonus-access' | 'backup';
+type AdminSubTab = 'recipes' | 'ingredients' | 'alternatives' | 'bonus-links' | 'backup';
 
 const UNITS: Unit[] = ['gram', 'kg', 'ml', 'liter', 'butir', 'pcs', 'sdm', 'sdt'];
 const RECIPE_CATS: RecipeCategory[] = [
@@ -65,7 +64,6 @@ export function AdminPanelView({
   onDeleteAlternative,
   onImportState,
   onResetAllDefaults,
-  onTogglePrintableAddon,
   onUpdateExternalBonusLinks,
 }: AdminPanelViewProps) {
   const [subTab, setSubTab] = useState<AdminSubTab>('recipes');
@@ -174,7 +172,7 @@ export function AdminPanelView({
             ['recipes', `Resep (${state.recipes.length})`],
             ['ingredients', `Bahan Baku (${state.ingredients.length})`],
             ['alternatives', `Pengganti Hemat (${state.alternatives.length})`],
-            ['bonus-access', 'Bonus & Akses Add-on'],
+            ['bonus-links', 'Tautan Bonus'],
             ['backup', 'Cadangan & Reset'],
           ] as const
         ).map(([key, label]) => (
@@ -407,63 +405,9 @@ export function AdminPanelView({
         </div>
       )}
 
-      {/* TAB 4: BONUS & AKSES ADD-ON */}
-      {subTab === 'bonus-access' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <section className="bg-white border border-[#E5D9CA] rounded-2xl p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-[#2A1E17] flex items-center gap-2">
-                  <Gift className="w-4 h-4 text-[#B4691E]" />
-                  <span>Status Akses Add-on Printable (Rp25.000)</span>
-                </h2>
-                <p className="text-xs text-[#6B574A] leading-relaxed mt-1">
-                  Atur apakah perangkat ini dapat mencetak dan mengunduh Kit Label Toples, Kartu Ucapan, dan Stiker Segel, atau masih dalam mode pratinjau terkunci.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {state.hasPrintableAddon ? (
-                  <Unlock className="w-5 h-5 text-[#15803D] shrink-0" />
-                ) : (
-                  <Lock className="w-5 h-5 text-[#B4691E] shrink-0" />
-                )}
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#2A1E17]">
-                    {state.hasPrintableAddon ? 'Aktif (Siap Cetak)' : 'Terkunci (Mode Pratinjau)'}
-                  </p>
-                  <p className="text-[11px] text-[#6B574A]">
-                    {state.hasPrintableAddon
-                      ? 'Semua halaman cetak label & kartu ucapan bisa dicetak.'
-                      : 'Tombol cetak disembunyikan; hanya pratinjau yang tampil.'}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const nextVal = !state.hasPrintableAddon;
-                  onTogglePrintableAddon(nextVal);
-                  flashNotice(
-                    nextVal
-                      ? 'Akses Add-on Printable diaktifkan.'
-                      : 'Akses Add-on Printable dikembalikan ke mode pratinjau.'
-                  );
-                }}
-                className={`px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
-                  state.hasPrintableAddon
-                    ? 'border border-[#E5D9CA] bg-white text-[#2A1E17] hover:bg-[#F2EAE0]'
-                    : 'bg-[#15803D] hover:bg-[#166534] text-white'
-                }`}
-              >
-                {state.hasPrintableAddon ? 'Kunci Kembali' : 'Aktifkan Akses'}
-              </button>
-            </div>
-          </section>
-
+      {/* TAB 4: TAUTAN FILE BONUS EKSTERNAL */}
+      {subTab === 'bonus-links' && (
+        <div className="max-w-2xl">
           <section className="bg-white border border-[#E5D9CA] rounded-2xl p-6 space-y-4">
             <div>
               <h2 className="text-base font-semibold text-[#2A1E17]">Tautan File Bonus Eksternal (Opsional)</h2>
@@ -480,7 +424,7 @@ export function AdminPanelView({
                   value={linksDraft.ebook_pdf_url}
                   onChange={(e) => setLinksDraft({ ...linksDraft, ebook_pdf_url: e.target.value })}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                  className="w-full px-3 py-2 min-h-[40px] rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
                 />
               </div>
               <div>
@@ -490,7 +434,7 @@ export function AdminPanelView({
                   value={linksDraft.excel_url}
                   onChange={(e) => setLinksDraft({ ...linksDraft, excel_url: e.target.value })}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                  className="w-full px-3 py-2 min-h-[40px] rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
                 />
               </div>
               <div>
@@ -500,7 +444,7 @@ export function AdminPanelView({
                   value={linksDraft.google_sheets_url}
                   onChange={(e) => setLinksDraft({ ...linksDraft, google_sheets_url: e.target.value })}
                   placeholder="https://docs.google.com/spreadsheets/..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
+                  className="w-full px-3 py-2 min-h-[40px] rounded-xl bg-[#FAF6F0] border border-[#E5D9CA]"
                 />
               </div>
             </div>

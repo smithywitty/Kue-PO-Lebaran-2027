@@ -379,6 +379,7 @@ export function evaluateAlternativeForLine(
 
 export interface HppCalculationInput {
   recipe: Recipe;
+  ingredients?: Ingredient[];
   batchIngredientCost: number;
   resolvedLines: ResolvedRecipeLine[];
   packagingPerJar: PackagingCostsPerJar;
@@ -531,22 +532,36 @@ export function calculateHppAndSimulation(
     }
   }
 
+  const ingMap = new Map((input.ingredients ?? []).map((i) => [i.id, i]));
+
   const aggregatedMaterials = Array.from(matMap.values()).map((m) => {
     const safePkg = m.packageSize > 0 ? m.packageSize : 1;
-    // Hitung perkiraan kemasan jika unit sama atau bisa dikonversi sederhana
+    const ingRef = ingMap.get(m.ingredientId);
     let qtyInPkgUnit = m.totalQuantity;
-    if (m.unit === 'gram' && m.packageUnit === 'kg') qtyInPkgUnit = m.totalQuantity / 1000;
-    else if (m.unit === 'kg' && m.packageUnit === 'gram') qtyInPkgUnit = m.totalQuantity * 1000;
-    else if (m.unit === 'ml' && m.packageUnit === 'liter') qtyInPkgUnit = m.totalQuantity / 1000;
-    else if (m.unit === 'liter' && m.packageUnit === 'ml') qtyInPkgUnit = m.totalQuantity * 1000;
+    let compatible = false;
 
-    const compatible =
-      m.unit === m.packageUnit ||
-      (isMassUnit(m.unit) && isMassUnit(m.packageUnit)) ||
-      (m.unit === 'ml' && m.packageUnit === 'liter') ||
-      (m.unit === 'liter' && m.packageUnit === 'ml');
+    if (ingRef) {
+      const conv = convertQuantity(m.totalQuantity, m.unit, m.packageUnit, ingRef);
+      if (conv.valid) {
+        qtyInPkgUnit = conv.convertedQuantity;
+        compatible = true;
+      }
+    }
 
-    const packagesNeeded = compatible ? Math.ceil(qtyInPkgUnit / safePkg) : 0;
+    if (!compatible) {
+      if (m.unit === 'gram' && m.packageUnit === 'kg') qtyInPkgUnit = m.totalQuantity / 1000;
+      else if (m.unit === 'kg' && m.packageUnit === 'gram') qtyInPkgUnit = m.totalQuantity * 1000;
+      else if (m.unit === 'ml' && m.packageUnit === 'liter') qtyInPkgUnit = m.totalQuantity / 1000;
+      else if (m.unit === 'liter' && m.packageUnit === 'ml') qtyInPkgUnit = m.totalQuantity * 1000;
+
+      compatible =
+        m.unit === m.packageUnit ||
+        (isMassUnit(m.unit) && isMassUnit(m.packageUnit)) ||
+        (m.unit === 'ml' && m.packageUnit === 'liter') ||
+        (m.unit === 'liter' && m.packageUnit === 'ml');
+    }
+
+    const packagesNeeded = compatible && qtyInPkgUnit > 0 ? Math.ceil(qtyInPkgUnit / safePkg) : 0;
     const leftoverInLastPackage = compatible
       ? Math.max(0, packagesNeeded * safePkg - qtyInPkgUnit)
       : 0;
