@@ -91,7 +91,30 @@ export function loadStateFromStorage(): { state: AppDatabaseState; error?: strin
 
     return {
       state: {
-        recipes: Array.isArray(parsed.recipes) && parsed.recipes.length > 0 ? parsed.recipes : defaults.recipes,
+        recipes:
+          Array.isArray(parsed.recipes) && parsed.recipes.length > 0
+            ? parsed.recipes.map((r) => {
+                if (
+                  r.id === 'rec-kue-tamrin' &&
+                  r.image === '/src/assets/images/cookie_kue_tamrin_1797193888532.jpg'
+                ) {
+                  return { ...r, image: '/src/assets/images/cookie_kue_tamrin_v2.jpg' };
+                }
+                if (r.id === 'rec-kue-semprit' && !r.image) {
+                  return { ...r, image: '/src/assets/images/cookie_kue_semprit_v2.jpg' };
+                }
+                if (r.id === 'rec-kue-kacang' && !r.image) {
+                  return { ...r, image: '/src/assets/images/cookie_kue_kacang_v2.jpg' };
+                }
+                if (r.id === 'rec-choco-chip' && !r.image) {
+                  return { ...r, image: '/src/assets/images/cookie_choco_chip_v2.jpg' };
+                }
+                if (r.id === 'rec-cornflakes' && !r.image) {
+                  return { ...r, image: '/src/assets/images/cookie_cornflakes_v2.jpg' };
+                }
+                return r;
+              })
+            : defaults.recipes,
         ingredients:
           Array.isArray(parsed.ingredients) && parsed.ingredients.length > 0
             ? parsed.ingredients
